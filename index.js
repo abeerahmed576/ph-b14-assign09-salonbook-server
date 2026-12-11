@@ -8,27 +8,47 @@ const PORT = 8000;
 const client = new MongoClient(process.env.MONGODB_URI);
 
 export async function connectToMongoDB() {
-    try {
-        await client.connect();
-        console.log("You successfully connected to MongoDB!");
-        return client;
-    } catch (err) {
-        console.dir(err);
-    }
+  try {
+    await client.connect();
+    console.log("You successfully connected to MongoDB!");
+    return client;
+  } catch (err) {
+    console.dir(err);
+  }
 }
 
 app.use(cors());
 app.use(express.json());
 
 const mongoClient = await connectToMongoDB();
-const db = mongoClient.db("studiospace");
+const db = mongoClient.db("salonbook");
+const services = db.collection("services");
 
 app.get("/", (req, res) => {
-    res.send({ message: "Server is running fine!" });
+  res.send({ message: "Server is running fine!" });
+});
+
+app.get("/services", async (req, res) => {
+  const query = {};
+  if (req.query) {
+    const { categorySlug, search } = req.query;
+    if (categorySlug) {
+      query.categorySlug = categorySlug;
+    }
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { categoryLabel: { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+      ];
+    }
+  }
+  const result = await services.find(query).toArray();
+  res.send(result);
 });
 
 app.listen(PORT, () => {
-    console.log(`Server is running at ${PORT}`);
+  console.log(`Server is running at ${PORT}`);
 });
 
-export default app
+export default app;
