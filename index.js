@@ -29,7 +29,9 @@ app.get("/", (req, res) => {
 });
 
 app.get("/services", async (req, res) => {
-  const query = {};
+  // Return only active services by default
+  const query = { status: "active" };
+
   if (req.query) {
     const { categorySlug, search } = req.query;
     if (categorySlug) {
