@@ -23,6 +23,7 @@ app.use(express.json());
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("salonbook");
 const services = db.collection("services");
+const appointments = db.collection("appointments");
 
 app.get("/", (req, res) => {
   res.send({ message: "Server is running fine!" });
@@ -49,11 +50,32 @@ app.get("/services", async (req, res) => {
   res.send(result);
 });
 
-app.get(`/services/:id`, async (req, res) => {
+app.get("/services/:id", async (req, res) => {
   const id = req.params.id;
   const query = { _id: new ObjectId(id) };
   const result = await services.findOne(query);
   res.send(result);
+});
+
+app.get("/customer/stats/:id", async (req, res) => {
+  const id = req.params.id;
+  const query = { _id: new ObjectId(id) };
+  const result = await appointments.findOne(query);
+  res.send({ total: 0, pending: 0, confirmed: 0, cancelled: 0 });
+});
+
+app.get("/admin/stats/:id", async (req, res) => {
+  const id = req.params.id;
+  const query = { _id: new ObjectId(id) };
+  const result = await appointments.findOne(query);
+  res.send({
+    registeredCustomers: 0,
+    activeServices: 0,
+    appointmentRequests: 0,
+    successfulPayments: 0,
+    pendingAppointments: 0,
+    confirmedAppointments: 0,
+  });
 });
 
 app.listen(PORT, () => {
