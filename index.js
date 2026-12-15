@@ -62,6 +62,24 @@ app.get("/customer/stats/:id", async (req, res) => {
   res.send({ total: 0, pending: 0, confirmed: 0, cancelled: 0 });
 });
 
+app.get("/appointments/:userId", async (req, res) => {
+  const { userId } = req.params;
+  const result = await appointmentsCollection
+    .find({ customerId: userId })
+    .toArray();
+  res.send(result);
+});
+
+app.patch("/appointments/cancel/:appointmentId", async (req, res) => {
+  const { appointmentId } = req.params;
+  const data = req.body;
+  const result = await appointmentsCollection.updateOne(
+    { _id: new ObjectId(appointmentId) },
+    { $set: data },
+  );
+  res.json(result);
+});
+
 app.post("/appointments", async (req, res) => {
   const newAppointment = req.body;
   const prevAppointments = await appointmentsCollection
