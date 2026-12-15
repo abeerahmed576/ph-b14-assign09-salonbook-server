@@ -22,8 +22,8 @@ app.use(express.json());
 
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("salonbook");
-const services = db.collection("services");
-const appointments = db.collection("appointments");
+const servicesCollections = db.collection("services");
+const appointmentsCollection = db.collection("appointments");
 
 app.get("/", (req, res) => {
   res.send({ message: "Server is running fine!" });
@@ -46,28 +46,43 @@ app.get("/services", async (req, res) => {
       ];
     }
   }
-  const result = await services.find(query).toArray();
+  const result = await servicesCollections.find(query).toArray();
   res.send(result);
 });
 
 app.get("/services/:id", async (req, res) => {
   const id = req.params.id;
   const query = { _id: new ObjectId(id) };
-  const result = await services.findOne(query);
+  const result = await servicesCollections.findOne(query);
   res.send(result);
 });
 
 app.get("/customer/stats/:id", async (req, res) => {
   const id = req.params.id;
-  const query = { _id: new ObjectId(id) };
-  const result = await appointments.findOne(query);
   res.send({ total: 0, pending: 0, confirmed: 0, cancelled: 0 });
+});
+
+app.post("/appointments", async (req, res) => {
+  const newAppointment = req.body;
+  const prevAppointments = await appointmentsCollection
+    .find({ status: "confirmed", serviceId: newAppointment.serviceId })
+    .toArray();
+  const conflict = prevAppointments.some(
+    (item) =>
+      item.appointmentDate.date === newAppointment.appointmentDate.date &&
+      item.timeSlot.hour24 === newAppointment.timeSlot.hour24,
+  );
+  if (conflict)
+    return res.status(409).send({
+      message:
+        "The requested service is already booked for the selected date and timeslot.",
+    });
+  const result = await appointmentsCollection.insertOne(newAppointment);
+  res.send(result);
 });
 
 app.get("/admin/stats/:id", async (req, res) => {
   const id = req.params.id;
-  const query = { _id: new ObjectId(id) };
-  const result = await appointments.findOne(query);
   res.send({
     registeredCustomers: 0,
     activeServices: 0,
