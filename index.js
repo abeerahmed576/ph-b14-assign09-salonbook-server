@@ -2,6 +2,10 @@ import express from "express";
 import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
 import "dotenv/config";
+import Stripe from "stripe";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
 const app = express();
 const PORT = 8000;
 
@@ -24,6 +28,7 @@ const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("salonbook");
 const servicesCollections = db.collection("services");
 const appointmentsCollection = db.collection("appointments");
+const transactionsCollection = db.collection("transactions");
 
 app.get("/", (req, res) => {
   res.send({ message: "Server is running fine!" });
@@ -60,6 +65,18 @@ app.get("/services/:id", async (req, res) => {
 app.get("/customer/stats/:id", async (req, res) => {
   const id = req.params.id;
   res.send({ total: 0, pending: 0, confirmed: 0, cancelled: 0 });
+});
+
+app.get("/admin/stats/:id", async (req, res) => {
+  const id = req.params.id;
+  res.send({
+    registeredCustomers: 0,
+    activeServices: 0,
+    appointmentRequests: 0,
+    successfulPayments: 0,
+    pendingAppointments: 0,
+    confirmedAppointments: 0,
+  });
 });
 
 app.get("/appointments/:userId", async (req, res) => {
@@ -99,16 +116,44 @@ app.post("/appointments", async (req, res) => {
   res.send(result);
 });
 
-app.get("/admin/stats/:id", async (req, res) => {
-  const id = req.params.id;
-  res.send({
-    registeredCustomers: 0,
-    activeServices: 0,
-    appointmentRequests: 0,
-    successfulPayments: 0,
-    pendingAppointments: 0,
-    confirmedAppointments: 0,
-  });
+app.post("/transactions/post-payment", async (req, res) => {
+  const { stripeSessionId } = req.body;
+
+  if (!stripeSessionId) {
+    return res.send({ success: false, message: "Session ID is required" });
+  }
+
+  const { status, payment_status, metadata } =
+    await stripe.checkout.sessions.retrieve(stripeSessionId);
+
+  if (status === "complete" && payment_status === "paid") {
+    const existingTransaction = await transactionsCollection.findOne({
+      stripeSessionId,
+    });
+    if (existingTransaction) {
+      return res.send({ success: false, message: "Payment already verified" });
+    }
+
+    const transactionResult = await transactionsCollection.insertOne({
+      ...req.body,
+    });
+
+    // update the appointment table
+    const appointmentQuery = { _id: new ObjectId(metadata.appointmentId) };
+
+    const updatedDoc = {
+      $set: {
+        paymentStatus: "paid",
+      },
+    };
+    const appointmentUpdateResult = await appointmentsCollection.updateOne(
+      appointmentQuery,
+      updatedDoc,
+    );
+    res.send({ success: true, transactionResult, appointmentUpdateResult });
+    return;
+  }
+  res.send({ success: false, message: "Payment verification failed" });
 });
 
 app.listen(PORT, () => {
