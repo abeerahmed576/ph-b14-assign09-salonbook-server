@@ -79,6 +79,11 @@ app.get("/admin/stats/:id", async (req, res) => {
   });
 });
 
+app.get("/appointments", async (req, res) => {
+  const result = await appointmentsCollection.find({}).toArray();
+  res.send(result);
+});
+
 app.get("/appointments/:userId", async (req, res) => {
   const { userId } = req.params;
   const result = await appointmentsCollection
@@ -88,6 +93,16 @@ app.get("/appointments/:userId", async (req, res) => {
 });
 
 app.patch("/appointments/cancel/:appointmentId", async (req, res) => {
+  const { appointmentId } = req.params;
+  const data = req.body;
+  const result = await appointmentsCollection.updateOne(
+    { _id: new ObjectId(appointmentId) },
+    { $set: data },
+  );
+  res.json(result);
+});
+
+app.patch("/appointments/confirm/:appointmentId", async (req, res) => {
   const { appointmentId } = req.params;
   const data = req.body;
   const result = await appointmentsCollection.updateOne(
