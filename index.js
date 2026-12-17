@@ -147,6 +147,11 @@ app.post("/appointments", async (req, res) => {
   res.send(result);
 });
 
+app.get("/transactions", async (req, res) => {
+  const result = await transactionsCollection.find({}).toArray();
+  res.send(result);
+});
+
 app.post("/transactions/post-payment", async (req, res) => {
   const { stripeSessionId } = req.body;
 
