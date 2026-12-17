@@ -29,6 +29,7 @@ const db = mongoClient.db("salonbook");
 const servicesCollections = db.collection("services");
 const appointmentsCollection = db.collection("appointments");
 const transactionsCollection = db.collection("transactions");
+const usersCollection = db.collection("user");
 
 app.get("/", (req, res) => {
   res.send({ message: "Server is running fine!" });
@@ -77,6 +78,21 @@ app.get("/admin/stats/:id", async (req, res) => {
     pendingAppointments: 0,
     confirmedAppointments: 0,
   });
+});
+
+app.get("/users", async (req, res) => {
+  const result = await usersCollection.find({ role: "customer" }).toArray();
+  res.send(result);
+});
+
+app.patch("/users/block/:userId", async (req, res) => {
+  const { userId } = req.params;
+  const data = req.body;
+  const result = await usersCollection.updateOne(
+    { _id: new ObjectId(userId) },
+    { $set: data },
+  );
+  res.send(result);
 });
 
 app.get("/appointments", async (req, res) => {
