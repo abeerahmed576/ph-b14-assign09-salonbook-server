@@ -85,6 +85,16 @@ app.get("/users", async (req, res) => {
   res.send(result);
 });
 
+app.patch("/users/:userId", async (req, res) => {
+  const { userId } = req.params;
+  const data = req.body;
+  const result = await usersCollection.updateOne(
+    { _id: new ObjectId(userId) },
+    { $set: data },
+  );
+  res.send(result);
+});
+
 app.patch("/users/block/:userId", async (req, res) => {
   const { userId } = req.params;
   const data = req.body;
