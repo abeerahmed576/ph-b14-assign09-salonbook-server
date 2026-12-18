@@ -26,7 +26,7 @@ app.use(express.json());
 
 const mongoClient = await connectToMongoDB();
 const db = mongoClient.db("salonbook");
-const servicesCollections = db.collection("services");
+const servicesCollection = db.collection("services");
 const appointmentsCollection = db.collection("appointments");
 const transactionsCollection = db.collection("transactions");
 const usersCollection = db.collection("user");
@@ -37,7 +37,9 @@ app.get("/", (req, res) => {
 
 app.get("/services", async (req, res) => {
   // Return only active services by default
-  const query = { status: "active" };
+  // TOFIX: Return only active services if user.role == customer and all if admin
+  const query = {};
+  // const query = { status: "active" };
 
   if (req.query) {
     const { categorySlug, search } = req.query;
@@ -52,14 +54,31 @@ app.get("/services", async (req, res) => {
       ];
     }
   }
-  const result = await servicesCollections.find(query).toArray();
+  const result = await servicesCollection.find(query).toArray();
+  res.send(result);
+});
+
+app.patch("/services/:id", async (req, res) => {
+  const { id } = req.params;
+  const data = req.body;
+  const result = await servicesCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: data },
+  );
+  res.send(result);
+});
+
+app.delete("/services/:id", async (req, res) => {
+  const id = req.params.id;
+  const query = { _id: new ObjectId(id) };
+  const result = await servicesCollection.deleteOne(query);
   res.send(result);
 });
 
 app.get("/services/:id", async (req, res) => {
   const id = req.params.id;
   const query = { _id: new ObjectId(id) };
-  const result = await servicesCollections.findOne(query);
+  const result = await servicesCollection.findOne(query);
   res.send(result);
 });
 
