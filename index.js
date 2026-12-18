@@ -88,6 +88,23 @@ app.get("/", (req, res) => {
   res.send({ message: "Server is running fine!" });
 });
 
+app.get("/featured-services", async (req, res) => {
+  const categories = [
+    "haircut-styling",
+    "hair-coloring",
+    "hair-treatment",
+    "facial-skincare",
+    "makeup",
+    "manicure-pedicure",
+  ];
+  let result = [];
+  for (const cat of categories) {
+    const res = await servicesCollection.findOne({ categorySlug: cat });
+    result.push(res);
+  }
+  res.send(result);
+});
+
 // GET for public services page
 app.get("/services", async (req, res) => {
   const query = { status: "active" };
