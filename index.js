@@ -88,11 +88,9 @@ app.get("/", (req, res) => {
   res.send({ message: "Server is running fine!" });
 });
 
+// GET for public services page
 app.get("/services", async (req, res) => {
-  // Return only active services by default
-  // TOFIX: Return only active services if user.role == customer and all if admin
-  const query = {};
-  // const query = { status: "active" };
+  const query = { status: "active" };
 
   if (req.query) {
     const { categorySlug, search } = req.query;
@@ -108,6 +106,12 @@ app.get("/services", async (req, res) => {
     }
   }
   const result = await servicesCollection.find(query).toArray();
+  res.send(result);
+});
+
+// GET for admin services page
+app.get("/all-services", async (req, res) => {
+  const result = await servicesCollection.find({}).toArray();
   res.send(result);
 });
 
@@ -147,19 +151,48 @@ app.get(
   verifyCustomer,
   async (req, res) => {
     const id = req.params.id;
-    res.send({ total: 0, pending: 0, confirmed: 0, cancelled: 0 });
+    const customerIdQuery = { customerId: id };
+    const total = await appointmentsCollection.countDocuments(customerIdQuery);
+    const pending = await appointmentsCollection.countDocuments(
+      { status: "pending" },
+      customerIdQuery,
+    );
+
+    const confirmed = await appointmentsCollection.countDocuments(
+      { status: "confirmed" },
+      customerIdQuery,
+    );
+    const cancelled = await appointmentsCollection.countDocuments(
+      { status: "cancelled" },
+      customerIdQuery,
+    );
+    res.send({ total, pending, confirmed, cancelled });
   },
 );
 
 app.get("/admin/stats/:id", verifyToken, verifyAdmin, async (req, res) => {
   const id = req.params.id;
+  const registeredCustomers = await usersCollection.countDocuments({
+    role: "customer",
+  });
+  const activeServices = await servicesCollection.countDocuments({
+    status: "active",
+  });
+  const appointmentRequests = await appointmentsCollection.countDocuments();
+  const pendingAppointments = await appointmentsCollection.countDocuments({
+    status: "pending",
+  });
+  const confirmedAppointments = await appointmentsCollection.countDocuments({
+    status: "confirmed",
+  });
+  const successfulPayments = await transactionsCollection.countDocuments();
   res.send({
-    registeredCustomers: 0,
-    activeServices: 0,
-    appointmentRequests: 0,
-    successfulPayments: 0,
-    pendingAppointments: 0,
-    confirmedAppointments: 0,
+    registeredCustomers,
+    activeServices,
+    appointmentRequests,
+    successfulPayments,
+    pendingAppointments,
+    confirmedAppointments,
   });
 });
 
