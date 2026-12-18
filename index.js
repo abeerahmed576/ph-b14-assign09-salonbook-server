@@ -58,6 +58,12 @@ app.get("/services", async (req, res) => {
   res.send(result);
 });
 
+app.post("/services", async (req, res) => {
+  const newService = req.body;
+  const result = await servicesCollection.insertOne(newService);
+  res.send(result);
+});
+
 app.patch("/services/:id", async (req, res) => {
   const { id } = req.params;
   const data = req.body;
