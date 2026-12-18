@@ -131,6 +131,6 @@ The backend implements security measures to protect application resources:
 
 ## 🔗 Project Links
 
-- **Live Website:** [SalonBook](<LIVE_WEBSITE_URL>)
+- **Live Website:** [SalonBook](https://ph-b14-assign09-salonbook-client.vercel.app)
 - **Client Repository:** [GitHub Repository](https://github.com/abeerahmed576/ph-b14-assign09-salonbook-client)
 - **Server Repository:** [GitHub Repository](https://github.com/abeerahmed576/ph-b14-assign09-salonbook-server)
