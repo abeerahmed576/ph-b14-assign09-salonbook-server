@@ -54,13 +54,13 @@ Make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <SERVER_REPOSITORY_URL>
+git clone https://github.com/abeerahmed576/ph-b14-assign09-salonbook-server
 ```
 
 ### 2. Navigate to the Project Directory
 
 ```bash
-cd salonbook-server
+cd ph-b14-assign09-salonbook-server
 ```
 
 ### 3. Install Dependencies
@@ -74,73 +74,12 @@ npm install
 Create a `.env` file in the root directory and configure the following environment variables:
 
 ```env
-PORT=
-NODE_ENV=
 CLIENT_URL=
-DATABASE_URL=
-
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=
-
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-JWT_SECRET=
-
+MONGODB_URI=
 STRIPE_SECRET_KEY=
-
-IMGBB_API_KEY=
 ```
 
 Make sure to provide the appropriate values for your local development environment.
-
-### 5. Start the Development Server
-
-```bash
-npm run dev
-```
-
-The API server will be available at the configured port.
-
-For example:
-
-```text
-http://localhost:5000
-```
-
-### 6. Build for Production
-
-If the project uses TypeScript compilation, run:
-
-```bash
-npm run build
-```
-
-### 7. Start the Production Server
-
-```bash
-npm run start
-```
-
-**Note:** Use the scripts defined in `package.json` if their names differ from the examples above.
-
-## 🔐 Environment Variables
-
-The following environment variables are required for the server application:
-
-| Variable | Description |
-|---|---|
-| `PORT` | Server port |
-| `NODE_ENV` | Application environment |
-| `CLIENT_URL` | Frontend application URL |
-| `DATABASE_URL` | MongoDB connection string |
-| `BETTER_AUTH_SECRET` | Better Auth authentication secret |
-| `BETTER_AUTH_URL` | Better Auth base URL |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `JWT_SECRET` | Secret used for JWT signing or verification, if separately configured |
-| `STRIPE_SECRET_KEY` | Stripe secret API key |
-| `IMGBB_API_KEY` | ImgBB image hosting API key |
 
 **Security Note:**
 
@@ -149,6 +88,14 @@ The following environment variables are required for the server application:
 - Do not expose Stripe secret keys, MongoDB credentials, or OAuth client secrets to the frontend.
 - Enforce authentication and role-based authorization on all protected API endpoints.
 - Do not allow clients to modify payment records or manually mark appointments as paid.
+
+### 5. Start the Server
+
+```bash
+npx nodemon index.js
+```
+
+The API server will be available at `localhost:8000`.
 
 ## 🗄️ Database Collections
 
@@ -185,9 +132,5 @@ The backend implements security measures to protect application resources:
 ## 🔗 Project Links
 
 - **Live Website:** [SalonBook](<LIVE_WEBSITE_URL>)
-- **Client Repository:** [GitHub Repository](<CLIENT_REPOSITORY_URL>)
-- **Server Repository:** [GitHub Repository](<SERVER_REPOSITORY_URL>)
-
----
-
-**SalonBook API** — Powering secure salon bookings, appointment management, and online payments.
+- **Client Repository:** [GitHub Repository](https://github.com/abeerahmed576/ph-b14-assign09-salonbook-client)
+- **Server Repository:** [GitHub Repository](https://github.com/abeerahmed576/ph-b14-assign09-salonbook-server)
